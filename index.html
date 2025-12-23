@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sock or No Sock</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111111">
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 0; background:#0b0b0b; color:#fff; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 24px; margin: 8px 0 12px; }
+    .card { background:#151515; border:1px solid #2a2a2a; border-radius:16px; padding:16px; margin: 12px 0; }
+    .big { font-size: 44px; font-weight: 900; letter-spacing: 0.5px; }
+    .sub { color:#bdbdbd; margin-top: 6px; line-height: 1.25; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items: stretch; }
+    button {
+      background:#ffffff; color:#0b0b0b; border:0; border-radius:14px;
+      padding: 14px 16px; font-size: 16px; font-weight: 800; cursor: pointer;
+      flex: 1; min-width: 150px;
+    }
+    button.secondary { background:#2b2b2b; color:#fff; border:1px solid #3a3a3a; }
+    button.danger { background:#ff4d4d; color:#0b0b0b; }
+    button.tiny { padding:10px 12px; font-size:14px; font-weight:800; min-width: 120px; }
+    .pill { display:inline-block; padding:6px 10px; background:#232323; border:1px solid #333; border-radius:999px; margin-right:8px; }
+    textarea { width:100%; min-height:140px; border-radius:12px; border:1px solid #333; background:#0f0f0f; color:#fff; padding:12px; font-size:14px; }
+    .small { font-size: 13px; color:#bdbdbd; }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .offer { font-size: 18px; font-weight: 900; line-height: 1.25; white-space: pre-wrap; }
+    .divider { height: 1px; background: #2a2a2a; margin: 12px 0; }
+    .toggle { display:flex; gap:10px; align-items:center; }
+    input[type="checkbox"] { width: 22px; height: 22px; }
+    select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #333;
+      background: #0f0f0f;
+      color: #fff;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    input[type="text"] {
+      width:100%;
+      border-radius:12px;
+      border:1px solid #333;
+      background:#0f0f0f;
+      color:#fff;
+      padding:12px;
+      font-size:16px;
+      font-weight:700;
+      box-sizing: border-box;
+    }
+  
+/* Loading screen */
+.loadingScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, rgba(255,255,255,.06), rgba(0,0,0,1));z-index:99999;cursor:pointer;touch-action:manipulation;}
+.loadingCard{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 18px;border-radius:22px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter: blur(10px);max-width:92vw;}
+.loadingLogo{width:min(360px,80vw);height:auto;border-radius:18px;box-shadow:0 20px 70px rgba(0,0,0,.7);}
+.loadingTitle{font-size:34px;font-weight:1000;letter-spacing:.02em;text-transform:uppercase;}
+.loadingSub{opacity:.85;font-weight:800;letter-spacing:.04em;}
+
+
+/* Prestart: hide everything except loading screen */
+body.prestart > :not(#loadingScreen) { visibility: hidden; }
+body.prestart { overflow: hidden; }
+/* Make loading screen fully opaque */
+#loadingScreen { background: #000 !important; }
+
+</style>
+</head>
+<body class="prestart">
+
+  <!-- Loading / Logo Screen -->
+  <div id="loadingScreen" class="loadingScreen" onclick="window.__SOD_START && window.__SOD_START()">
+    <div class="loadingCard">
+      <img src="logo.png" alt="Socks Of Destiny" class="loadingLogo" />
+      <div class="loadingTitle">Socks Of Destiny</div>
+      <div class="loadingSub">Tap anywhere to begin the chaos.</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h1>🧦 Sock or No Sock (One Phone → Cast to TV)</h1>
+
+    <div class="card">
+      <div class="row" style="align-items:center;">
+        <div style="flex:2;">
+          <div class="pill">Phase</div>
+          <div id="phase" class="big" style="font-size:30px;">—</div>
+          <div class="sub" id="phaseHelp">—</div>
+        </div>
+        <div style="flex:1;">
+          <div class="toggle">
+            <input id="kidsMode" type="checkbox" />
+            <div>
+              <div style="font-weight:900;">Kids-safe mode</div>
+              <div class="small">Removes harsh chaos</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button id="phaseBtn" class="secondary tiny">Next phase ➜</button>
+            <button id="phaseResetBtn" class="danger tiny">Reset phase</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="pill">Current player</div>
+        <div id="player" class="big">—</div>
+        <div class="sub" id="turnInfo">Turn: —</div>
+        <div class="row" style="margin-top:12px;">
+          <button id="nextBtn" class="secondary">Next player ➜</button>
+          <button id="skipBtn" class="secondary">Skip player ⤼</button>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button id="shufflePlayersBtn" class="secondary">Shuffle order</button>
+          <button id="resetTurnsBtn" class="danger">Reset turns</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pill">Turn timer</div>
+        <div id="timer" class="big mono">00:45</div>
+        <div class="sub">Host keeps it moving.</div>
+        <div class="row" style="margin-top:12px;">
+          <button id="timerStartBtn">Start/Stop</button>
+          <button id="timerResetBtn" class="secondary">Reset</button>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button data-sec="30" class="secondary tiny timerSet">30s</button>
+          <button data-sec="45" class="secondary tiny timerSet">45s</button>
+          <button data-sec="60" class="secondary tiny timerSet">60s</button>
+          <button data-sec="90" class="secondary tiny timerSet">90s</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="pill">Dice</div>
+      <div id="dice" class="big">🎲 —</div>
+      <div class="sub" id="diceMeaning">Roll to decide what happens.</div>
+      <div class="row" style="margin-top:12px;">
+        <button id="rollBtn">Roll dice</button>
+        <button id="doubleBtn" class="secondary">Double (6) roll</button>
+      </div>
+      <div class="divider"></div>
+      <div class="small">
+        <b>Round 1 (Claim):</b> 1–2 sealed · 3–4 private peek · 5 open & show · 6 look at 2 keep 1<br/>
+        <b>Round 2 / Final:</b> 1 OPEN · 2 SWAP · 3 STEAL · 4 DRAW · 5 BANKER · 6 DOUBLE
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="pill">Action card</div>
+        <div id="cardText" class="offer">—</div>
+        <div class="sub" id="deckInfo">Deck: —</div>
+        <div class="row" style="margin-top:12px;">
+          <button id="drawBtn">Draw card</button>
+          <button id="reshuffleBtn" class="secondary">Reshuffle deck</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="pill">STEAL helper (dice = 3)</div>
+        <div class="sub">Pick the victim, then tap: victim draws a card.</div>
+        <div style="margin-top:10px;">
+          <select id="victimSelect"></select>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button id="stealResolveBtn">Resolve STEAL ➜ draw for victim</button>
+          <button id="clearVictimBtn" class="secondary">Clear victim</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pill">Banker offer (dice = 5)</div>
+        <div class="sub">Tap to generate 3 offers instantly.</div>
+        <div id="offerBox" class="offer" style="margin-top:10px;">—</div>
+        <div class="row" style="margin-top:12px;">
+          <button id="offerBtn">Generate 3 offers</button>
+          <button id="clearOfferBtn" class="secondary">Clear</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="pill">Crap Sock Number</div>
+        <div class="sub">When a CRAP sock is unwrapped, assign it a number for bonus prizes.</div>
+        <div id="crapDisplay" class="big" style="font-size:36px; margin-top:8px;">CRAP #—</div>
+        <div class="row" style="margin-top:12px;">
+          <button id="crapAssignBtn">Assign next CRAP number</button>
+          <button id="crapResetBtn" class="secondary">Reset CRAP numbers</button>
+        </div>
+        <div class="small" style="margin-top:10px;" id="crapLog">Log: —</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="pill">Players</div>
+
+      <div class="grid2" style="margin-top:10px;">
+        <div>
+          <div class="small" style="margin-bottom:6px;">Quick add</div>
+          <input id="addNameInput" type="text" placeholder="Name to add…" />
+          <div class="row" style="margin-top:10px;">
+            <button id="addPlayerBtn">Add player</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="small" style="margin-bottom:6px;">Remove / Rename</div>
+          <select id="playerManageSelect"></select>
+          <div class="row" style="margin-top:10px;">
+            <button id="removePlayerBtn" class="danger">Remove</button>
+          </div>
+          <div class="divider"></div>
+          <input id="renameInput" type="text" placeholder="New name…" />
+          <div class="row" style="margin-top:10px;">
+            <button id="renamePlayerBtn" class="secondary">Rename</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="pill">Players (one per line)</div>
+      <textarea id="playersInput"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <button id="savePlayersBtn" class="secondary">Save list from text</button>
+        <button id="resetAllBtn" class="danger">Factory reset</button>
+      </div>
+      <div class="small" style="margin-top:10px;">
+        Tip: Use quick add/remove/rename mid-game. Use the text list if you want big edits.
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // Splash starter is intentionally inline so it works even if app.js hasn't fully initialised yet.
+  window.__SOD_START = function(){
+    try{
+      // Unhide the app immediately
+      document.body.classList.remove('prestart');
+      document.body.className = document.body.className.replace(/prestart/g,'').trim();
+      var ls=document.getElementById('loadingScreen');
+      if(ls) ls.style.display='none';
+    }catch(e){}
+
+    // Try to start the app as soon as its JS is ready
+    var tries=0;
+    (function waitForStart(){
+      tries++;
+      try{
+        if(typeof window.startGameFromLogo === 'function'){
+          window.startGameFromLogo();
+          return;
+        }
+      }catch(e){}
+      if(tries < 80){ setTimeout(waitForStart, 50); } // up to ~4s
+    })();
+  };
+</script><script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    }
+  </script>
+</body>
+</html>
